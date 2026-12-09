@@ -1,0 +1,71 @@
+
+#include <iostream>
+#include <sstream>
+#include <string>
+using namespace std;
+
+class SoftWare {
+protected:
+    string name, version;
+public:
+    SoftWare(string n = "", string v = "") : name(n), version(v) {}
+    virtual ~SoftWare() = default;
+    virtual void read(istream& in) { in >> name >> version; }
+    virtual void print(ostream& out) const {
+        out << "Name: " << name << " | Version: " << version;
+    }
+    friend istream& operator>>(istream& in, SoftWare& s) {
+        s.read(in);
+        return in;
+    }
+    friend ostream& operator<<(ostream& out, const SoftWare& s) {
+        s.print(out);
+        return out;
+    }
+};
+
+class OperationSystem : public SoftWare {
+protected:
+    string architecture;
+public:
+    OperationSystem(string n = "", string v = "", string a = "")
+        : SoftWare(n, v), architecture(a) {}
+    ~OperationSystem() override = default;
+    void read(istream& in) override {
+        SoftWare::read(in);
+        in >> architecture;
+    }
+    void print(ostream& out) const override {
+        SoftWare::print(out);
+        out << " | Architecture: " << architecture;
+    }
+};
+
+class Lunix : public OperationSystem {
+private:
+    string distribution;
+public:
+    Lunix(string n = "", string v = "", string a = "", string d = "")
+        : OperationSystem(n, v, a), distribution(d) {}
+    ~Lunix() override = default;
+    void read(istream& in) override {
+        OperationSystem::read(in);
+        in >> distribution;
+    }
+    void print(ostream& out) const override {
+        OperationSystem::print(out);
+        out << " | Distribution: " << distribution;
+    }
+};
+
+int main() {
+    SoftWare app("Firefox", "130");
+    OperationSystem os("Windows", "11", "x64");
+    Lunix linuxOS;
+    istringstream input("Linux 6.8 x64 Ubuntu");
+    input >> linuxOS;
+    cout << "Software: " << app << '\n';
+    cout << "OS: " << os << '\n';
+    cout << "Lunix: " << linuxOS << '\n';
+    return 0;
+}
